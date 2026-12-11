@@ -115,7 +115,7 @@ Phases 12–15 are independent of each other and may be done in any order once P
 Update this after every phase. A phase is done **only** when its Definition of Done is fully satisfied.
 
 ### Release 1 — MVP
-- [ ] Phase 01 — Foundation
+- [x] Phase 01 — Foundation
 - [ ] Phase 02 — Identity & Customers
 - [ ] Phase 03 — Catalog, Pricing, Media
 - [ ] Phase 04 — Inventory
