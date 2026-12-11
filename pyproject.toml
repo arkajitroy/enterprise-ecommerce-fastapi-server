@@ -1,11 +1,8 @@
 [project]
-name = "ecommerce-fastapi-server"
+name = "ecommerce-backend"
 version = "0.1.0"
-description = "Add your description here"
+description = "Production-grade modular monolith e-commerce backend"
 readme = "README.md"
-authors = [
-    { name = "arkajitroy", email = "arkajitroy.work@gmail.com" }
-]
 requires-python = ">=3.13"
 dependencies = [
     "alembic>=1.20.1",
@@ -25,17 +22,19 @@ dependencies = [
     "uvicorn[standard]>=0.56.0",
 ]
 
-[project.scripts]
-ecommerce-fastapi-server = "ecommerce_fastapi_server:main"
-
 [build-system]
 requires = ["uv_build>=0.13.5,<0.14.0"]
 build-backend = "uv_build"
 
+[tool.uv.build-backend]
+module-name = "ecommerce"
+
 [dependency-groups]
 dev = [
+    "anyio>=4.12.0",
     "factory-boy>=3.3.3",
     "httpx>=0.29.0",
+    "import-linter>=2.3",
     "pre-commit>=4.7.0",
     "pyright>=1.1.414",
     "pytest>=9.2.0",
@@ -43,4 +42,71 @@ dev = [
     "pytest-cov>=7.1.0",
     "respx>=0.23.1",
     "ruff>=0.17.7",
+    "testcontainers[postgres]>=4.10.0",
 ]
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "ASYNC", "S", "SIM", "PL", "RUF", "C4", "PT", "TID"]
+ignore = ["PLR0913", "PLR2004"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106", "PLR2004"]
+"alembic/**" = ["E501"]
+
+[tool.pyright]
+pythonVersion = "3.13"
+typeCheckingMode = "strict"
+include = ["src", "tests"]
+exclude = ["alembic"]
+reportMissingTypeStubs = false
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+markers = [
+    "unit: fast in-memory unit tests",
+    "integration: database and repository integration tests",
+    "api: HTTP API tests",
+    "contract: external provider contract tests",
+    "e2e: end-to-end purchase journey tests",
+]
+
+[tool.coverage.run]
+source = ["src/ecommerce"]
+omit = ["*/__init__.py"]
+
+[tool.coverage.report]
+fail_under = 70
+show_missing = true
+
+[tool.importlinter]
+root_packages = ["ecommerce"]
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "Domain is framework-free"
+type = "forbidden"
+source_modules = ["ecommerce.modules.*.domain", "ecommerce.shared.domain"]
+forbidden_modules = ["fastapi", "sqlalchemy", "redis", "celery", "httpx", "starlette"]
+
+[[tool.importlinter.contracts]]
+name = "Application does not import infrastructure or presentation"
+type = "forbidden"
+source_modules = ["ecommerce.modules.*.application"]
+forbidden_modules = [
+    "ecommerce.modules.*.infrastructure",
+    "ecommerce.modules.*.presentation",
+    "sqlalchemy",
+    "fastapi",
+]
+
+# BEGIN GENERATED IMPORT CONTRACTS
+
+# END GENERATED IMPORT CONTRACTS
